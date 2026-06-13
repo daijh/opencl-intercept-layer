@@ -436,10 +436,13 @@ bool CLIntercept::init()
         fileName += sc_TraceFileName;
 
         OS().MakeDumpDirectories( fileName );
-        if( m_Config.UniqueFiles )
-        {
-            fileName = Utils::GetUniqueFileName(fileName);
-        }
+        // Always uniquify the Chrome trace file name.  If the intercept layer
+        // is loaded more than once in the same process (e.g. as a local
+        // OpenCL.dll and again via the ICD/Layers registry), each instance
+        // would otherwise open and truncate the same trace file, producing a
+        // corrupt JSON with interleaved/duplicate arrays.  Picking a unique
+        // name gives every writer its own self-contained, valid trace.
+        fileName = Utils::GetUniqueFileName(fileName);
 
         uint64_t    processId = OS().GetProcessID();
         uint32_t    bufferSize = m_Config.ChromeTraceBufferSize;
